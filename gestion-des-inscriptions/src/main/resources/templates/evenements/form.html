@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nouvel événement</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+
+<h1>Ajouter un événement</h1>
+<div th:replace="~{fragments/layout :: messages}"></div>
+
+<!-- 1.6 : formulaire d'ajout lié à l'objet "evenement" -->
+<form th:action="@{/evenements}" th:object="${evenement}" method="post">
+    <input type="hidden" th:field="*{id}">          <!-- vide → INSERT ; rempli → UPDATE -->
+
+    <label>Nom</label>
+    <input class="champ" type="text" th:field="*{nom}" required>
+
+    <label>Lieu</label>
+    <input class="champ" type="text" th:field="*{lieu}" required>
+
+    <label>Date</label>
+    <input class="champ" type="date" th:field="*{date}" required>   <!-- "2026-12-15" → LocalDate grâce à @DateTimeFormat -->
+
+    <label>Prix (€)</label>
+    <input class="champ" type="number" th:field="*{prix}" step="0.01" min="0" required>  <!-- step 0.01 : centimes -->
+
+    <br><br>
+    <button type="submit">Enregistrer</button>
+    <a th:href="@{/evenements}">Annuler</a>
+</form>
+
+<!--
+=====================================================================================
+IDÉES DES AUTRES SUJETS POUR UN FORMULAIRE
+=====================================================================================
+1) Titre ajout / modification avec le MÊME formulaire :
+    <h1 th:text="${event.id == null} ? 'Ajouter' : 'Modifier'"></h1>
+
+2) Message d'erreur métier (Événements 2024 Q2.9 : capacité > 100) — le contrôleur fait
+   model.addAttribute("erreur", e.getMessage()) puis return "events/form" :
+    <p class="erreur" th:if="${erreur}" th:text="${erreur}"></p>
+
+3) Liste déroulante d'un enum (Accès serveurs) :
+    <select th:field="*{environnement}">
+        <option th:each="env : ${environnements}" th:value="${env}" th:text="${env}"></option>
+    </select>
+
+4) Champ texte long : <textarea th:field="*{description}" rows="4"></textarea>
+   Nombre entier : <input type="number" th:field="*{nombreParticipants}" min="0">
+
+5) Champ non modifiable après une date limite (Événements bonus) — readonly (un champ disabled n'est PAS envoyé) :
+    <input type="number" th:field="*{nombreParticipants}" th:readonly="${!today.isBefore(registrationDeadline)}">
+
+6) Formulaire "hors objet" (ids choisis dans des listes) → @RequestParam côté contrôleur :
+    <select name="serveurId"><option th:each="s : ${serveurs}" th:value="${s.id}" th:text="${s.nom}"></option></select>
+    <input type="hidden" name="serveurId" th:value="${serveur.id}">
+
+7) Validation (spring-boot-starter-validation) : <span class="erreur" th:errors="*{nom}"></span>
+-->
+</body>
+</html>

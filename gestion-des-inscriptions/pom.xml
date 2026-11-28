@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    QUESTION 1.1 : projet généré avec Spring Initializr
+    Dépendances demandées : Spring Data JPA, H2 Database, Spring Web, Thymeleaf
+    + 1.15 : springdoc (Swagger)   + 1.16 : spring-boot-starter-aspectj (Spring AOP)
+
+    ⚠️ Si Initializr te propose une autre version de Spring Boot que 4.2.0,
+       garde celle d'Initializr (balise <version> du <parent>).
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.2.0</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.example</groupId>
+    <artifactId>gestion-des-inscriptions</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>gestion-des-inscriptions</name>
+    <description>Examen 28/04/2025 - Gestion d'inscriptions à des événements</description>
+
+    <properties>
+        <java.version>21</java.version>
+        <!-- 1.15 : springdoc 3.x = Spring Boot 4 (springdoc 2.x = Spring Boot 3) -->
+        <springdoc.version>3.2.0</springdoc.version>
+    </properties>
+
+    <dependencies>
+        <!-- 1.1 : Spring Data JPA (Hibernate) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!-- 1.1 : Thymeleaf (vues côté serveur) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
+
+        <!-- 1.1 : Spring Web (Spring MVC + serveur Tomcat embarqué).
+             Selon la version, ce starter s'appelle spring-boot-starter-webmvc ou spring-boot-starter-web -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+
+        <!-- 1.1 : H2 (base embarquée) -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- 1.16 : Spring AOP + AspectJ (@Aspect, @Around...).
+             Spring Boot 3 : spring-boot-starter-aop  →  Spring Boot 4 : spring-boot-starter-aspectj -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aspectj</artifactId>
+        </dependency>
+
+        <!-- 1.15 : Swagger UI (documentation de l'API REST) → http://localhost:8080/swagger-ui.html -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>${springdoc.version}</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+    <!--
+    =====================================================================================
+    VARIANTES VUES DANS LES AUTRES SUJETS (à copier dans <dependencies> si demandé)
+    =====================================================================================
+
+    1) "Le projet devra être configuré pour utiliser le serveur Jetty"
+       (Événements 24/10/2024, Accès serveurs) : on EXCLUT Tomcat du starter web et on AJOUTE Jetty.
+       Aucune ligne de Java à changer ; au démarrage la console affiche "Jetty started on port 8080".
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-tomcat</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jetty</artifactId>
+        </dependency>
+
+    2) JdbcTemplate (exercice "maintenance" : remplacer l'API JDBC classique) :
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
+        </dependency>
+       (inutile si spring-boot-starter-data-jpa est déjà présent : il contient JdbcTemplate)
+
+    3) Spring Security (exercice 2 "Films" : seuls les utilisateurs authentifiés ajoutent/suppriment) :
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+       → voir docs/EXERCICE2-films.md
+
+    4) Tests unitaires / d'intégration (exercice 2) :
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    5) Validation des formulaires (@NotBlank, @Email, @Min...) :
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+    6) Lombok (génère getters/setters avec @Getter @Setter @NoArgsConstructor ; éviter @Data sur une entité) :
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+    7) Sujet "Bibliothèque" (11/10/2024) : mêmes dépendances que ce projet SANS Jetty,
+       + Thymeleaf ("n'oubliez pas d'ajouter la dépendance") + springdoc pour Swagger (question 4.3).
+    -->
+</project>

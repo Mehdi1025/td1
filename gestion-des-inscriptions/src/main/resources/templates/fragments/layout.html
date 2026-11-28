@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!--
+    FRAGMENTS RÉUTILISABLES (écrits une fois, inclus dans toutes les pages) :
+      <nav th:replace="~{fragments/layout :: nav}"></nav>
+      <div th:replace="~{fragments/layout :: messages}"></div>
+    th:fragment = déclare un morceau ; th:replace = remplace la balise par ce morceau.
+-->
+<body>
+
+<!-- Menu + participant connecté (1.9, lu dans la session via SessionAdvice) + déconnexion (1.12) -->
+<nav th:fragment="nav" class="menu">
+    <a th:href="@{/}">Accueil</a>
+    <a th:href="@{/participants}">Participants</a>
+    <a th:href="@{/evenements}">Événements</a>
+    <a th:href="@{/evenements/disponibles}">Disponibles</a>
+    <a th:href="@{/inscriptions}">Inscriptions</a>
+    <a th:if="${participantConnecte}" th:href="@{/inscriptions/mes-inscriptions}">Mes inscriptions</a>
+    <a th:href="@{/swagger-ui.html}">API (Swagger)</a>
+
+    <span class="connexion" th:if="${participantConnecte}">
+        Connecté : <b th:text="${participantConnecte.prenom + ' ' + participantConnecte.nom}"></b>
+        <form class="inline" th:action="@{/participants/deconnexion}" method="post">
+            <button type="submit">Se déconnecter</button>
+        </form>
+    </span>
+    <span class="connexion gris" th:unless="${participantConnecte}">Non connecté</span>
+</nav>
+
+<!-- Messages "flash" (succès / erreur) envoyés par les contrôleurs -->
+<div th:fragment="messages">
+    <p class="succes" th:if="${succes}" th:text="${succes}"></p>
+    <p class="erreur" th:if="${erreur}" th:text="${erreur}"></p>
+</div>
+
+</body>
+</html>

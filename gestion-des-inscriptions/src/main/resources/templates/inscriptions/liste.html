@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Inscriptions</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+
+<h1>Toutes les inscriptions</h1>
+<div th:replace="~{fragments/layout :: messages}"></div>
+
+<a th:href="@{/inscriptions/nouvelle}">+ Nouvelle inscription</a>
+
+<!-- 1.8 : liste + modifier le statut + annuler + supprimer -->
+<table>
+    <tr>
+        <th>Participant</th><th>Événement</th><th>Date</th><th>Statut</th><th>Changer le statut</th><th>Actions</th>
+    </tr>
+    <tr th:each="i : ${inscriptions}">
+        <!-- ${i.participant.prenom} = i.getParticipant().getPrenom() : on SUIT la relation @ManyToOne -->
+        <td th:text="${i.participant.prenom + ' ' + i.participant.nom}"></td>
+        <td th:text="${i.evenement.nom}"></td>
+        <td th:text="${#temporals.format(i.evenement.date, 'dd/MM/yyyy')}"></td>
+        <td th:text="${i.statut.libelle}"></td>
+        <td>
+            <form class="inline" th:action="@{/inscriptions/{id}/statut(id=${i.id})}" method="post">
+                <select name="statut">
+                    <option th:each="s : ${statuts}" th:value="${s}" th:text="${s.libelle}"
+                            th:selected="${s == i.statut}"></option>
+                </select>
+                <button type="submit">OK</button>
+            </form>
+        </td>
+        <td>
+            <form class="inline" th:unless="${i.annulee}" th:action="@{/inscriptions/{id}/annuler(id=${i.id})}" method="post">
+                <button type="submit">Annuler</button>
+            </form>
+            <form class="inline" th:action="@{/inscriptions/{id}/supprimer(id=${i.id})}" method="post">
+                <button type="submit" onclick="return confirm('Supprimer définitivement cette inscription ?')">Supprimer</button>
+            </form>
+        </td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(inscriptions)}">
+        <td colspan="6">Aucune inscription.</td>
+    </tr>
+</table>
+</body>
+</html>

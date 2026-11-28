@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestion des inscriptions</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+
+<h1>Gestion des inscriptions à des événements</h1>
+<p>1. Créez des participants et des événements. 2. Connectez-vous en tant que participant.
+   3. Inscrivez-vous aux événements disponibles.</p>
+
+<a class="bouton" th:href="@{/participants}">Participants</a>
+<a class="bouton" th:href="@{/evenements}">Événements</a>
+<a class="bouton" th:href="@{/inscriptions}">Inscriptions</a>
+<a class="bouton" th:href="@{/swagger-ui.html}">Documentation API</a>
+</body>
+</html>

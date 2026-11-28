@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Mes inscriptions</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+
+<!-- Objectif du sujet : le participant connecté consulte et annule SES inscriptions -->
+<h1>Mes inscriptions</h1>
+<div th:replace="~{fragments/layout :: messages}"></div>
+
+<a th:href="@{/evenements/disponibles}">→ S'inscrire à d'autres événements</a>
+
+<table>
+    <tr>
+        <th>Événement</th><th>Lieu</th><th>Date</th><th>Prix</th><th>Statut</th><th></th>
+    </tr>
+    <tr th:each="i : ${inscriptions}">
+        <td th:text="${i.evenement.nom}"></td>
+        <td th:text="${i.evenement.lieu}"></td>
+        <td th:text="${#temporals.format(i.evenement.date, 'dd/MM/yyyy')}"></td>
+        <td th:text="${#numbers.formatDecimal(i.evenement.prix, 1, 2)} + ' €'"></td>
+        <td th:text="${i.statut.libelle}"></td>
+        <td>
+            <form class="inline" th:unless="${i.annulee}"
+                  th:action="@{/inscriptions/mes-inscriptions/{id}/annuler(id=${i.id})}" method="post">
+                <button type="submit" onclick="return confirm('Annuler cette inscription ?')">Annuler</button>
+            </form>
+        </td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(inscriptions)}">
+        <td colspan="6">Vous n'êtes inscrit(e) à aucun événement.</td>
+    </tr>
+</table>
+</body>
+</html>

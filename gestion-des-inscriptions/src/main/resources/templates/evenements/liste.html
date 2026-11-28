@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Événements</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+
+<!-- titre envoyé par le contrôleur : "Tous les événements" (1.6) ou "Événements disponibles" (1.10) -->
+<h1 th:text="${titre}">Événements</h1>
+<div th:replace="~{fragments/layout :: messages}"></div>
+
+<a th:href="@{/evenements/nouveau}">+ Ajouter un événement</a>
+&nbsp;|&nbsp;
+<a th:href="@{/evenements}">Tous</a> ·
+<a th:href="@{/evenements/disponibles}">Disponibles (à venir)</a>
+
+<p class="gris" th:unless="${participantConnecte}">
+    Connectez-vous depuis la <a th:href="@{/participants}">liste des participants</a> pour pouvoir vous inscrire.
+</p>
+
+<table>
+    <tr>
+        <th>Nom</th><th>Lieu</th><th>Date</th><th>Prix</th><th>Inscription</th><th></th>
+    </tr>
+    <tr th:each="e : ${evenements}">
+        <td th:text="${e.nom}"></td>
+        <td th:text="${e.lieu}"></td>
+        <td th:text="${#temporals.format(e.date, 'dd/MM/yyyy')}"></td>
+        <td th:text="${#numbers.formatDecimal(e.prix, 1, 2)} + ' €'"></td>
+        <td>
+            <!-- 1.11 : option "S'inscrire" (participant connecté + événement à venir + pas déjà inscrit) -->
+            <th:block th:if="${participantConnecte != null and e.disponible}">
+                <span class="badge" th:if="${#sets.contains(idsInscrits, e.id)}">Déjà inscrit(e)</span>
+                <form class="inline" th:unless="${#sets.contains(idsInscrits, e.id)}"
+                      th:action="@{/inscriptions/inscrire}" method="post">
+                    <input type="hidden" name="evenementId" th:value="${e.id}">
+                    <button type="submit">S'inscrire</button>
+                </form>
+            </th:block>
+            <span class="badge passe" th:unless="${e.disponible}">Terminé</span>
+        </td>
+        <td>
+            <form class="inline" th:action="@{/evenements/{id}/supprimer(id=${e.id})}" method="post">
+                <button type="submit" onclick="return confirm('Supprimer cet événement et ses inscriptions ?')">Supprimer</button>
+            </form>
+        </td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(evenements)}">
+        <td colspan="6">Aucun événement.</td>
+    </tr>
+</table>
+
+<!--
+=====================================================================================
+IDÉES DES AUTRES SUJETS POUR UNE VUE "LISTE" (à copier si la question le demande)
+=====================================================================================
+
+1) Recherche à critères optionnels en GET (Événements 2024 Q2.8) — au-dessus du tableau :
+    <form th:action="@{/events}" method="get">
+        <input type="text" name="nom" th:value="${rechercheNom}" placeholder="Nom">
+        <input type="date" name="date" th:value="${rechercheDate}">
+        <button type="submit">Rechercher</button>
+        <a th:href="@{/events}">Réinitialiser</a>
+    </form>
+
+2) Recherche multi-critère + filtre pré-rempli depuis la session (Accès serveurs Q2.8 / Q2.9) :
+    <form th:action="@{/serveurs}" method="get">
+        <input type="hidden" name="recherche" value="1">
+        <select name="environnement">
+            <option value="">- Environnement -</option>
+            <option th:each="env : ${environnements}" th:value="${env}" th:text="${env}"
+                    th:selected="${filtre.environnement == env}"></option>
+        </select>
+        <select name="statut">
+            <option value="">- Statut -</option>
+            <option th:each="s : ${statuts}" th:value="${s}" th:text="${s.libelle}"
+                    th:selected="${filtre.statut == s}"></option>
+        </select>
+        <input name="ip" th:value="${filtre.ip}" placeholder="IP partielle">
+        <button type="submit">Rechercher</button>
+        <a th:href="@{/serveurs/reinitialiser}">Réinitialiser</a>
+    </form>
+
+3) Bonus date limite (Événements 2024) : bouton visible seulement avant registration.deadline
+    <a th:if="${today.isBefore(registrationDeadline)}" th:href="@{/events/nouveau}">+ Ajouter</a>
+    <p th:unless="${today.isBefore(registrationDeadline)}" class="erreur">Inscriptions closes.</p>
+    (si l'appel de méthode pose problème : booléen calculé dans le contrôleur → th:if="${inscriptionsOuvertes}")
+
+4) Bonus ancienneté (Accès serveurs) : ligne soulignée en rouge si serveur trop récent
+    <tr th:each="s : ${serveurs}" th:class="${s.ancienneteJours < minAnciennete ? 'rouge' : ''}">
+    + CSS : .rouge td { color: red; text-decoration: underline red; }
+
+5) Bouton d'action sur chaque ligne avec message d'erreur (Bibliothèque Q3.3 "Emprunter") :
+    <form class="inline" th:action="@{/livres/{id}/emprunter(id=${l.id})}" method="post">
+        <button type="submit" th:disabled="${l.nombreExemplaires <= 0}">Emprunter</button>
+    </form>
+    (le service refuse si stock = 0 → message flash "erreur" affiché par le fragment messages)
+
+6) Lien vers un formulaire lié à la ligne (Accès serveurs "Demander un accès") :
+    <a th:href="@{/demandes/nouvelle(serveurId=${s.id})}">Demander un accès</a>   → /demandes/nouvelle?serveurId=5
+
+7) Boutons seulement pour certaines lignes (Accès serveurs : Approuver / Rejeter si EN_ATTENTE) :
+    <th:block th:if="${d.enAttente}"> ... deux mini-formulaires POST ... </th:block>
+
+8) Afficher une Map de statistiques (Accès serveurs) :
+    <tr th:each="m : ${moyennes}">
+        <td th:text="${m.key}"></td>
+        <td th:text="${#numbers.formatDecimal(m.value, 1, 2)}"></td>
+    </tr>
+
+9) Libellé d'un enum : ${s.statut.libelle}   ·   Date : ${#temporals.format(d, 'dd/MM/yyyy')}
+   Liste vide : th:if="${#lists.isEmpty(liste)}"   ·   Contient : ${#sets.contains(ensemble, valeur)}
+-->
+</body>
+</html>

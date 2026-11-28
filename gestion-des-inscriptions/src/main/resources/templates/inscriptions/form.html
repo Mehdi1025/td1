@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nouvelle inscription</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+
+<h1>Nouvelle inscription</h1>
+<div th:replace="~{fragments/layout :: messages}"></div>   <!-- ex. "déjà inscrit(e)" -->
+
+<!--
+    1.8 : formulaire "hors objet" : on envoie des IDS → @RequestParam participantId, evenementId, statut
+    (le name de chaque <select> = le nom du @RequestParam dans InscriptionController.creer)
+-->
+<form th:action="@{/inscriptions}" method="post">
+
+    <label>Participant</label>
+    <select class="champ" name="participantId" required>
+        <option th:each="p : ${participants}" th:value="${p.id}"
+                th:text="${p.prenom + ' ' + p.nom + ' (' + p.email + ')'}"></option>
+    </select>
+
+    <label>Événement</label>
+    <select class="champ" name="evenementId" required>
+        <option th:each="e : ${evenements}" th:value="${e.id}"
+                th:text="${e.nom + ' - ' + e.lieu + ' - ' + #temporals.format(e.date, 'dd/MM/yyyy')}"></option>
+    </select>
+
+    <label>Statut</label>
+    <select class="champ" name="statut">
+        <option th:each="s : ${statuts}" th:value="${s}" th:text="${s.libelle}"></option>
+    </select>
+
+    <br><br>
+    <button type="submit">Inscrire</button>
+    <a th:href="@{/inscriptions}">Annuler</a>
+</form>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nouveau participant</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+
+<h1>Ajouter un participant</h1>
+<div th:replace="~{fragments/layout :: messages}"></div>
+
+<!--
+    1.6 : formulaire lié à l'objet "participant" envoyé par le contrôleur (model.addAttribute("participant", new Participant()))
+    th:object="${participant}" + th:field="*{nom}" → génère name="nom" id="nom" value="..."
+    À l'envoi (POST /participants), @ModelAttribute appelle setNom(...), setPrenom(...)...
+-->
+<form th:action="@{/participants}" th:object="${participant}" method="post">
+    <input type="hidden" th:field="*{id}">
+
+    <label>Nom</label>
+    <input class="champ" type="text" th:field="*{nom}" required>
+
+    <label>Prénom</label>
+    <input class="champ" type="text" th:field="*{prenom}" required>
+
+    <label>Email</label>
+    <input class="champ" type="email" th:field="*{email}" required>
+
+    <label>Téléphone</label>
+    <input class="champ" type="tel" th:field="*{telephone}" required>
+
+    <br><br>
+    <button type="submit">Enregistrer</button>
+    <a th:href="@{/participants}">Annuler</a>
+</form>
+</body>
+</html>

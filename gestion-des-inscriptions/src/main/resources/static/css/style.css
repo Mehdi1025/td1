@@ -1,0 +1,26 @@
+/* Feuille de style commune : <link rel="stylesheet" th:href="@{/css/style.css}"> (dossier static/) */
+body { font-family: Arial, sans-serif; margin: 30px; color: #1d2330; }
+h1 { color: #1f3a68; }
+.menu { padding: 10px 0 14px; border-bottom: 2px solid #1f3a68; margin-bottom: 18px; }
+.menu a { margin-right: 14px; font-weight: bold; color: #1f3a68; text-decoration: none; }
+.connexion { margin-left: 18px; }
+.gris { color: #888; }
+table { border-collapse: collapse; margin-top: 12px; }
+th, td { border: 1px solid #ccc; padding: 6px 12px; text-align: left; vertical-align: middle; }
+th { background: #eef2f8; }
+form.inline { display: inline; margin: 0; }
+label { display: block; margin-top: 12px; font-weight: bold; }
+input, select, textarea { padding: 6px; }
+.champ { width: 320px; }
+button { padding: 5px 12px; cursor: pointer; }
+.succes { color: green; font-weight: bold; }
+.erreur { color: #c00; font-weight: bold; }
+.badge { padding: 2px 8px; border-radius: 10px; background: #e3f3e3; color: #1d6b1d; font-size: 0.9em; }
+.badge.passe { background: #eee; color: #777; }
+.bouton { display: inline-block; margin: 8px 10px 0 0; padding: 12px 20px; background: #1f3a68;
+          color: white; text-decoration: none; border-radius: 5px; }
+
+/* Variantes vues dans les autres sujets :
+   Accès serveurs bonus : .rouge td { color: red; text-decoration: underline red; }
+   → <tr th:class="${s.ancienneteJours < minAnciennete ? 'rouge' : ''}"> */
+.rouge td { color: red; text-decoration: underline red; }

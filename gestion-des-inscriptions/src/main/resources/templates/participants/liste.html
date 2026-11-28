@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Participants</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+
+<h1>Liste des participants</h1>
+<div th:replace="~{fragments/layout :: messages}"></div>
+
+<!-- 1.6 : ajout -->
+<a th:href="@{/participants/nouveau}">+ Ajouter un participant</a>
+
+<!-- 1.6 : liste ; 1.9 : bouton "Se connecter" sur chaque ligne -->
+<table>
+    <tr>
+        <th>Nom</th><th>Prénom</th><th>Email</th><th>Téléphone</th><th>Actions</th>
+    </tr>
+    <tr th:each="p : ${participants}">
+        <td th:text="${p.nom}"></td>
+        <td th:text="${p.prenom}"></td>
+        <td th:text="${p.email}"></td>
+        <td th:text="${p.telephone}"></td>
+        <td>
+            <!-- 1.9 : POST /participants/{id}/connexion → participant stocké en session -->
+            <form class="inline" th:action="@{/participants/{id}/connexion(id=${p.id})}" method="post">
+                <button type="submit">Se connecter</button>
+            </form>
+            <form class="inline" th:action="@{/participants/{id}/supprimer(id=${p.id})}" method="post">
+                <button type="submit" onclick="return confirm('Supprimer ce participant et ses inscriptions ?')">Supprimer</button>
+            </form>
+        </td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(participants)}">
+        <td colspan="5">Aucun participant pour le moment.</td>
+    </tr>
+</table>
+
+<!--
+    RAPPELS THYMELEAF
+    ${p.nom}  → appelle p.getNom()  (le nom après le point = le nom de l'attribut Java)
+    th:each="p : ${participants}"  → une ligne par élément (équivalent de @foreach en Blade)
+    @{/participants/{id}/connexion(id=${p.id})} → /participants/3/connexion
+    Une action qui MODIFIE (connexion, suppression) = formulaire POST, jamais un simple lien GET.
+-->
+</body>
+</html>
