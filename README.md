@@ -6,7 +6,11 @@ Les cas des **autres sujets** (Événements 24/10/2024, Accès serveurs, Bibliot
 ```
 td1/
  ├── gestion-des-inscriptions/     ← projet Spring Boot complet (questions 1.1 → 1.16 + bonus @AuditAction)
- └── docs/EXERCICE2-films.md       ← exercice 2 : commentaires, tests, Spring Security, @AuditAction
+ ├── docs/EXERCICE2-films.md       ← exercice 2 : commentaires, tests, Spring Security, @AuditAction
+ └── exercice-maintenance/         ← LE PETIT EXERCICE de chaque examen (employés, commandes, films, utilisateurs)
+      ├── README.md                ← méthode + les 9 cas types (commentaires, @Value, moyenne, tri, JdbcTemplate,
+      │                               tests, Spring Security, @SecuredAPI, @AuditAction)
+      └── maintenance-demo/        ← projet qui implémente tous ces cas + tests
 ```
 
 ## Lancer le projet
