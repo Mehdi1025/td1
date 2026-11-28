@@ -1,4 +1,4 @@
-# Exercice « maintenance » (le petit exercice : 5 à 8 pts) — méthode + tous les cas
+#
 
 Ce dossier contient :
 - **ce guide** : comment résoudre chaque type de question ;
