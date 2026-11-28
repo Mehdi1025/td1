@@ -1,7 +1,4 @@
-# td1 — Correction de l'examen MIAGE du 28/04/2025 (Spring Boot)
 
-**Sujet :** Gestion d'inscriptions à des événements (exercice 1, 14 pts) + Gestion des films (exercice 2, 6 pts).
-Les cas des **autres sujets** (Événements 24/10/2024, Accès serveurs, Bibliothèque 11/10/2024, exercice JDBC « utilisateurs ») sont ajoutés **en commentaires en bas des fichiers concernés**, avec explication.
 
 ```
 td1/
